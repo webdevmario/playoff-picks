@@ -269,10 +269,25 @@ const ESPN_ABBREV_MAP = {
   SA: "SAS", SAS: "SAS", POR: "POR", DEN: "DEN", MIN: "MIN",
 };
 
-const findMatchupForTeams = (teamA, teamB) => {
-  const a = ESPN_ABBREV_MAP[teamA], b = ESPN_ABBREV_MAP[teamB];
-  if (!a || !b) return null;
-  return R1_MATCHUPS.find((m) => (m.a === a && m.b === b) || (m.a === b && m.b === a));
+// Build full matchup lookup for all rounds based on current DB results.
+// R2+ matchup teams aren't known statically — they depend on who won R1 etc.
+const buildAllMatchups = () => {
+  const r = {};
+  for (const row of db.prepare("SELECT matchup_id, winner FROM results").all()) {
+    r[row.matchup_id] = row.winner;
+  }
+  return [
+    ...R1_MATCHUPS,
+    ...[
+      { id: "ES1", a: r["E1"], b: r["E2"] },
+      { id: "ES2", a: r["E3"], b: r["E4"] },
+      { id: "WS1", a: r["W1"], b: r["W2"] },
+      { id: "WS2", a: r["W3"], b: r["W4"] },
+      { id: "ECF", a: r["ES1"], b: r["ES2"] },
+      { id: "WCF", a: r["WS1"], b: r["WS2"] },
+      { id: "FINALS", a: r["ECF"], b: r["WCF"] },
+    ].filter((m) => m.a && m.b),
+  ];
 };
 
 // Returns { winners: { matchupId: teamId }, seriesStatus: { matchupId: { summary, teamA, teamB, winsA, winsB, completed, games[] } } }
@@ -280,6 +295,13 @@ const fetchESPNScores = async () => {
   const winners = new Map();
   const statusMap = new Map();
   const gamesDataMap = new Map(); // matchupId -> Map<eventId, gameObject>
+
+  const allMatchups = buildAllMatchups();
+  const findMatchup = (teamA, teamB) => {
+    const a = ESPN_ABBREV_MAP[teamA], b = ESPN_ABBREV_MAP[teamB];
+    if (!a || !b) return null;
+    return allMatchups.find((m) => (m.a === a && m.b === b) || (m.a === b && m.b === a));
+  };
 
   const now = new Date();
   const dates = [];
@@ -308,7 +330,7 @@ const fetchESPNScores = async () => {
 
         const teamA = competitors[0]?.team?.abbreviation;
         const teamB = competitors[1]?.team?.abbreviation;
-        const matchup = findMatchupForTeams(teamA, teamB);
+        const matchup = findMatchup(teamA, teamB);
         if (!matchup) continue;
 
         // Build team-to-wins mapping from series competitors

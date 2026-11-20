@@ -390,7 +390,7 @@ export default function App() {
         {tab === "picks" && <PicksView picks={picks} results={results} locked={locked} onPick={onPick} onLock={onLock} saving={saving} r1Done={r1Done} totalPicks={totalPicks} myScore={myScore} />}
         {tab === "bracket" && <VisualBracket picks={picks} results={results} totalPicks={totalPicks} />}
         {tab === "scores" && <ScoresView results={results} myPicks={picks} adminMode={adminMode} toggleAdmin={toggleAdmin} setOfficialResult={setOfficialResult} refreshAll={refreshAll} seriesStatus={seriesStatus} setSeriesStatus={setSeriesStatus} />}
-        {tab === "leaderboard" && <LeaderboardView leaderboard={leaderboard} results={results} currentUser={currentUser} onExport={exportData} />}
+        {tab === "leaderboard" && <LeaderboardView leaderboard={leaderboard} results={results} currentUser={currentUser} onExport={exportData} seriesStatus={seriesStatus} />}
       </main>
 
       {showProfile && (
@@ -680,7 +680,7 @@ function PicksView({ picks, results, locked, onPick, onLock, saving, r1Done, tot
           <Stat label="Points" value={`${myScore.score}`} accent={myScore.score > 0 ? "#22c55e" : null} />
         </div>
         {myScore.totalDecided > 0 && (
-          <div className="mt-3 text-[10px] text-zinc-500 text-center">{myScore.correct} of {myScore.totalDecided} decided series correct</div>
+          <div className="mt-3 text-[10px] text-zinc-500 text-center">{myScore.correct} of {myScore.totalDecided} picks correct</div>
         )}
       </div>
 
@@ -724,7 +724,7 @@ function PicksView({ picks, results, locked, onPick, onLock, saving, r1Done, tot
 // ============================================================
 // Visual bracket
 // ============================================================
-const BRACKET_LAYOUT = { width: 780, height: 560, boxW: 96, boxH: 70 };
+const BRACKET_LAYOUT = { width: 780, height: 560, boxW: 96, boxH: 72 };
 const BRACKET_POSITIONS = {
   E1: { left: 0, top: 64 }, E2: { left: 0, top: 188 }, E3: { left: 0, top: 312 }, E4: { left: 0, top: 436 },
   ES1: { left: 114, top: 126 }, ES2: { left: 114, top: 374 },
@@ -834,9 +834,9 @@ function VisualBracket({ picks, results, totalPicks }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] text-zinc-500">
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded border-2 border-orange-400"></span>Your pick</span>
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-emerald-500/40 border border-emerald-500"></span>Actual winner</span>
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded border border-zinc-700 border-dashed"></span>TBD</span>
+        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded border-2 border-orange-400 bg-orange-400/10"></span>Your pick</span>
+        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded border-2 border-emerald-500/60 bg-emerald-500/20"></span>Correct pick</span>
+        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded border-2 border-red-500/40 bg-red-500/10 opacity-60"></span>Wrong pick</span>
       </div>
     </div>
   );
@@ -850,7 +850,7 @@ function HBracketBox({ matchup, picks, results, isFinals = false }) {
   const renderTeam = (tid) => {
     if (!tid) {
       return (
-        <div className="flex items-center gap-1 px-1.5 h-[30px] rounded bg-zinc-950/60 border border-zinc-800 border-dashed">
+        <div className="flex items-center gap-1 px-1.5 h-[30px] rounded border-2 border-zinc-800 border-dashed bg-zinc-950/60">
           <div className="w-4 h-4 rounded-full bg-zinc-800 flex-shrink-0" />
           <span className="text-[9px] text-zinc-600 italic">TBD</span>
         </div>
@@ -860,14 +860,15 @@ function HBracketBox({ matchup, picks, results, isFinals = false }) {
     const isPicked = pick === tid;
     const isActualWinner = winner === tid;
     const isWrong = isPicked && winner && winner !== tid;
-    let classes = "flex items-center gap-1 px-1.5 h-[30px] rounded border min-w-0 overflow-hidden";
-    let style = {};
+    // border-2 on every row keeps the content area identical (26px) regardless of pick state.
+    // Unpicked rows use border-transparent so no layout shift occurs.
+    let classes = "flex items-center gap-1 px-1.5 h-[30px] rounded border-2 min-w-0 overflow-hidden";
     if (isActualWinner) classes += " bg-emerald-500/20 border-emerald-500/60";
     else if (isWrong) classes += " bg-red-500/10 border-red-500/40 opacity-60";
-    else if (isPicked) { classes += " border-2"; style = { borderColor: team.color, backgroundColor: `${team.color}25` }; }
-    else classes += " bg-zinc-950/80 border-zinc-800/60 opacity-70";
+    else if (isPicked) classes += " bg-zinc-950/80 border-orange-400";
+    else classes += " bg-zinc-950/80 border-transparent opacity-70";
     return (
-      <div className={classes} style={style}>
+      <div className={classes}>
         <span className={`text-[9px] font-bold flex-shrink-0 tabular-nums w-3 text-center ${isPicked || isActualWinner ? "text-zinc-300" : "text-zinc-600"}`}>{team.seed}</span>
         <TeamLogo teamId={tid} size={18} />
         <span className={`text-[10px] font-black truncate ${isPicked || isActualWinner ? "text-white" : "text-zinc-500"}`}>{team.id}</span>
@@ -877,7 +878,7 @@ function HBracketBox({ matchup, picks, results, isFinals = false }) {
   };
 
   return (
-    <div className={`p-1 overflow-hidden rounded-lg space-y-0.5 ${isFinals ? "bg-amber-500/10 border border-amber-500/40" : "bg-zinc-900/60 border border-zinc-800/60"}`} style={{ width: BRACKET_LAYOUT.boxW, height: BRACKET_LAYOUT.boxH }}>
+    <div className={`p-1 overflow-hidden rounded-lg space-y-1 ${isFinals ? "bg-amber-500/10 border border-amber-500/40" : "bg-zinc-900/60 border border-zinc-800/60"}`} style={{ width: BRACKET_LAYOUT.boxW, height: BRACKET_LAYOUT.boxH }}>
       {renderTeam(teamA)}
       {renderTeam(teamB)}
     </div>
@@ -919,6 +920,18 @@ function ScoresView({ results, myPicks, adminMode, toggleAdmin, setOfficialResul
     const status = seriesStatus[m.id];
     const hasGames = status?.games?.length > 0;
 
+    let seriesResult = null;
+    if (winner) {
+      if (status?.winsA != null) {
+        const winnerIsA = winner === status.teamA;
+        const w = winnerIsA ? status.winsA : status.winsB;
+        const l = winnerIsA ? status.winsB : status.winsA;
+        seriesResult = `${TEAMS[winner]?.id ?? winner} won ${w}–${l}`;
+      } else {
+        seriesResult = `${TEAMS[winner]?.id ?? winner} won`;
+      }
+    }
+
     if (!teamA || !teamB) {
       return (
         <div key={m.id} className="p-3 rounded-xl bg-zinc-900/50 border border-zinc-800 border-dashed">
@@ -933,8 +946,8 @@ function ScoresView({ results, myPicks, adminMode, toggleAdmin, setOfficialResul
         <div className="flex items-center justify-between mb-2">
           <div className="text-[10px] font-black uppercase tracking-wider text-zinc-500">{label}</div>
           <div className="flex items-center gap-2">
-            {winner ? (
-              <div className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Decided</div>
+            {seriesResult ? (
+              <div className="text-[10px] font-bold text-emerald-400 tracking-wider">{seriesResult}</div>
             ) : status && (status.winsA > 0 || status.winsB > 0) ? (
               <div className="text-[10px] font-bold text-amber-400 tracking-wider">{status.summary}</div>
             ) : null}
@@ -1034,7 +1047,7 @@ function ScoresView({ results, myPicks, adminMode, toggleAdmin, setOfficialResul
   );
 }
 
-function LeaderboardView({ leaderboard, results, currentUser, onExport }) {
+function LeaderboardView({ leaderboard, results, currentUser, onExport, seriesStatus }) {
   const [viewingEntry, setViewingEntry] = useState(null);
   const myEntry = leaderboard.find((e) => e.id === currentUser.id);
   const myPicks = myEntry?.picks || {};
@@ -1050,7 +1063,7 @@ function LeaderboardView({ leaderboard, results, currentUser, onExport }) {
           <Trophy size={14} className="text-amber-400" />
           <span className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Standings</span>
         </div>
-        <div className="text-xs text-zinc-400">{leaderboard.length} {leaderboard.length === 1 ? "entry" : "entries"} · {totalDecided} series decided</div>
+        <div className="text-xs text-zinc-400">{leaderboard.length} {leaderboard.length === 1 ? "entry" : "entries"} · {totalDecided} series complete</div>
       </div>
 
       {leaderboard.map((entry, i) => {
@@ -1113,6 +1126,7 @@ function LeaderboardView({ leaderboard, results, currentUser, onExport }) {
           results={results}
           currentUser={currentUser}
           myPicks={myPicks}
+          seriesStatus={seriesStatus}
           onClose={() => setViewingEntry(null)}
         />
       )}
@@ -1120,7 +1134,7 @@ function LeaderboardView({ leaderboard, results, currentUser, onExport }) {
   );
 }
 
-function PlayerPicksModal({ entry, results, currentUser, myPicks, onClose }) {
+function PlayerPicksModal({ entry, results, currentUser, myPicks, seriesStatus, onClose }) {
   useBodyScrollLock();
   if (!entry.locked) return null;
 
@@ -1183,6 +1197,22 @@ function PlayerPicksModal({ entry, results, currentUser, myPicks, onClose }) {
                   const myPick = !isMe ? myPicks[matchup.id] : null;
                   const isDivergent = !isMe && !!pick && !!myPick && pick !== myPick;
 
+                  const status = seriesStatus?.[matchup.id];
+                  let seriesResult = null;
+                  let seriesSummary = null;
+                  if (result) {
+                    if (status?.winsA != null) {
+                      const winnerIsA = result === status.teamA;
+                      const w = winnerIsA ? status.winsA : status.winsB;
+                      const l = winnerIsA ? status.winsB : status.winsA;
+                      seriesResult = `${TEAMS[result]?.id ?? result} won ${w}-${l}`;
+                    } else {
+                      seriesResult = `${TEAMS[result]?.id ?? result} won`;
+                    }
+                  } else if (status && (status.winsA > 0 || status.winsB > 0)) {
+                    seriesSummary = status.summary?.replace(" series", "") ?? null;
+                  }
+
                   if (!pick) {
                     return (
                       <div key={matchup.id} className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-zinc-800/60 border border-zinc-700/50">
@@ -1200,13 +1230,19 @@ function PlayerPicksModal({ entry, results, currentUser, myPicks, onClose }) {
                         <span className="text-[10px] font-bold text-zinc-600 flex-shrink-0">{team.seed}</span>
                         <span className="text-xs font-bold text-white truncate">{team.name}</span>
                       </div>
-                      <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <div className="flex items-center gap-1 flex-shrink-0">
                         {isDivergent && (
-                          <span className="text-[9px] font-bold text-orange-400/70">you: {TEAMS[myPick]?.id ?? myPick}</span>
+                          <span className="text-[9px] font-bold text-orange-400/70 mr-0.5">you: {TEAMS[myPick]?.id ?? myPick}</span>
                         )}
-                        {isCorrect && <span className="text-[10px] font-black text-emerald-400">+{pts}</span>}
-                        {isCorrect && <Check size={12} className="text-emerald-400" />}
-                        {isWrong && <X size={12} className="text-red-400" />}
+                        {isCorrect && <Check size={11} className="text-emerald-400" />}
+                        {isWrong && <X size={11} className="text-red-400/80" />}
+                        {seriesResult && (
+                          <span className={`text-[9px] font-bold ${isCorrect ? "text-emerald-400/80" : "text-zinc-500"}`}>{seriesResult}</span>
+                        )}
+                        {!result && seriesSummary && (
+                          <span className="text-[9px] text-zinc-500">{seriesSummary}</span>
+                        )}
+                        {isCorrect && <span className="text-[9px] text-emerald-600/80">+{pts}</span>}
                       </div>
                     </div>
                   );

@@ -23,10 +23,12 @@ const parseEvent = (event) => {
   return {
     id: event.id,
     date: event.date,
-    homeTeam, awayTeam,
+    homeTeam,
+    awayTeam,
     homeScore: state === "pre" ? null : homeScore,
     awayScore: state === "pre" ? null : awayScore,
-    state, completed,
+    state,
+    completed,
     detail: comp.status?.type?.shortDetail || "",
     winner: completed ? (homeScore > awayScore ? homeTeam : awayTeam) : null,
   };
@@ -88,7 +90,8 @@ export const fetchSeason = async (year, bracket, manual = {}) => {
     const winsB = list.filter((g) => g.winner === b).length;
     const next = list.find((g) => !g.completed) || null;
     series[m.id] = {
-      teams: [a, b], wins: [winsA, winsB],
+      teams: [a, b],
+      wins: [winsA, winsB],
       summary: summarize(a, b, winsA, winsB),
       games: list.filter((g) => g.completed || g.state === "in"),
       next: next && { date: next.date, detail: next.detail, state: next.state, game: next.game },

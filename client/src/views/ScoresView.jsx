@@ -21,13 +21,16 @@ const SeriesCard = ({ m, season, myPicks }) => {
       const [x, y] = teamsFor(id, bracket, results);
       return x && y ? `${x}/${y} winner` : null;
     };
-    const desc = m.round === 4
-      ? "East champion vs West champion"
-      : [side(m.from[0]), side(m.from[1])].every(Boolean) ? `${side(m.from[0])} vs ${side(m.from[1])}` : `${m.conf === "E" ? "East" : "West"} ${ROUNDS[m.round - 1].label.toLowerCase()}`;
+    const desc =
+      m.round === 4
+        ? "East champion vs West champion"
+        : [side(m.from[0]), side(m.from[1])].every(Boolean)
+          ? `${side(m.from[0])} vs ${side(m.from[1])}`
+          : `${m.conf === "E" ? "East" : "West"} ${ROUNDS[m.round - 1].label.toLowerCase()}`;
     return (
       <Card className="p-3.5">
         <div className="text-xs text-faint">{desc}</div>
-        <div className="text-sm text-muted mt-1">Waiting on the previous round</div>
+        <div className="mt-1 text-sm text-muted">Waiting on the previous round</div>
       </Card>
     );
   }
@@ -37,7 +40,7 @@ const SeriesCard = ({ m, season, myPicks }) => {
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between px-3.5 pt-3 pb-1">
+      <div className="flex items-center justify-between px-3.5 pb-1 pt-3">
         <span className="text-xs text-muted">{s?.summary || "Not started"}</span>
         <span className="flex items-center gap-1.5">
           {live && <Badge tone="live">Live</Badge>}
@@ -47,26 +50,50 @@ const SeriesCard = ({ m, season, myPicks }) => {
       {[a, b].map((team, i) => {
         const lost = winner && winner !== team;
         return (
-          <div key={team} className="flex items-center gap-2.5 px-3.5 h-11">
-            <span className="text-[11px] text-faint tabular w-3.5 text-right">{seedOf(bracket, team)}</span>
+          <div key={team} className="flex h-11 items-center gap-2.5 px-3.5">
+            <span className="tabular w-3.5 text-right text-[11px] text-faint">{seedOf(bracket, team)}</span>
             <TeamLogo team={team} size={26} className={lost ? "opacity-40" : ""} />
-            <span className={cx("flex-1 min-w-0 truncate text-sm", lost ? "text-muted" : "font-semibold")}>{TEAMS[team].name}</span>
-            {myPick === team && <Badge tone={winner ? (winner === team ? "good" : "bad") : "accent"}>Pick</Badge>}
-            {revealed && totalPicks > 0 && <span className="text-[11px] text-faint tabular w-10 text-right" title="Players who picked them">{pickedBy(team)}/{totalPicks}</span>}
-            <span className={cx("font-display text-2xl font-bold tabular w-6 text-right", lost ? "text-faint" : winner === team ? "text-good" : "")}>{wins[i]}</span>
+            <span className={cx("min-w-0 flex-1 truncate text-sm", lost ? "text-muted" : "font-semibold")}>
+              {TEAMS[team].name}
+            </span>
+            {myPick === team && (
+              <Badge tone={winner ? (winner === team ? "good" : "bad") : "accent"}>Pick</Badge>
+            )}
+            {revealed && totalPicks > 0 && (
+              <span
+                className="tabular w-10 text-right text-[11px] text-faint"
+                title="Players who picked them"
+              >
+                {pickedBy(team)}/{totalPicks}
+              </span>
+            )}
+            <span
+              className={cx(
+                "tabular w-6 text-right font-display text-2xl font-bold",
+                lost ? "text-faint" : winner === team ? "text-good" : "",
+              )}
+            >
+              {wins[i]}
+            </span>
           </div>
         );
       })}
       {s?.next && !winner && (
-        <div className="px-3.5 pb-2 text-xs text-muted">Game {s.next.game}: {s.next.state === "in" ? s.next.detail : fmtDateTime(s.next.date)}</div>
+        <div className="px-3.5 pb-2 text-xs text-muted">
+          Game {s.next.game}: {s.next.state === "in" ? s.next.detail : fmtDateTime(s.next.date)}
+        </div>
       )}
       {s?.games?.length > 0 && (
         <>
-          <button onClick={() => setOpenLog((v) => !v)} className="w-full flex items-center justify-center gap-1 h-9 border-t border-line text-xs font-medium text-muted hover:text-ink hover:bg-surface2">
-            {openLog ? "Hide games" : `Game log (${s.games.length})`} <ChevronDown size={14} className={cx("transition-transform", openLog && "rotate-180")} />
+          <button
+            onClick={() => setOpenLog((v) => !v)}
+            className="flex h-9 w-full items-center justify-center gap-1 border-t border-line text-xs font-medium text-muted hover:bg-surface2 hover:text-ink"
+          >
+            {openLog ? "Hide games" : `Game log (${s.games.length})`}{" "}
+            <ChevronDown size={14} className={cx("transition-transform", openLog && "rotate-180")} />
           </button>
           {openLog && (
-            <table className="w-full text-xs border-t border-line">
+            <table className="w-full border-t border-line text-xs">
               <tbody>
                 {s.games.map((g) => {
                   const awayWon = g.awayScore > g.homeScore;
@@ -74,9 +101,13 @@ const SeriesCard = ({ m, season, myPicks }) => {
                     <tr key={g.id} className="border-b border-line last:border-0">
                       <td className="py-2 pl-3.5 text-muted">G{g.game}</td>
                       <td className="py-2 text-muted">{fmtDay(g.date)}</td>
-                      <td className={cx("py-2 text-right", awayWon ? "font-semibold" : "text-muted")}>{g.awayTeam} {g.awayScore}</td>
+                      <td className={cx("py-2 text-right", awayWon ? "font-semibold" : "text-muted")}>
+                        {g.awayTeam} {g.awayScore}
+                      </td>
                       <td className="py-2 text-center text-faint">@</td>
-                      <td className={cx("py-2 pr-3.5", !awayWon ? "font-semibold" : "text-muted")}>{g.homeScore} {g.homeTeam}</td>
+                      <td className={cx("py-2 pr-3.5", !awayWon ? "font-semibold" : "text-muted")}>
+                        {g.homeScore} {g.homeTeam}
+                      </td>
                     </tr>
                   );
                 })}
@@ -112,7 +143,10 @@ export default function ScoresView({ season, me, myPicks, reload }) {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-bold tracking-tight">Series</h1>
-          <p className="text-xs text-muted">Results update from ESPN every 10 minutes during the playoffs · last update {fmtAgo(season.syncedAt, now)}</p>
+          <p className="text-xs text-muted">
+            Results update from ESPN every 10 minutes during the playoffs · last update{" "}
+            {fmtAgo(season.syncedAt, now)}
+          </p>
         </div>
         {me.isAdmin && (
           <Button variant="secondary" size="sm" onClick={sync} disabled={syncing}>
@@ -122,9 +156,11 @@ export default function ScoresView({ season, me, myPicks, reload }) {
       </div>
       {ROUNDS.map((r) => (
         <section key={r.round}>
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted mb-2.5">{r.label}</h2>
-          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
-            {MATCHUPS.filter((m) => m.round === r.round).map((m) => <SeriesCard key={m.id} m={m} season={season} myPicks={myPicks} />)}
+          <h2 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted">{r.label}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {MATCHUPS.filter((m) => m.round === r.round).map((m) => (
+              <SeriesCard key={m.id} m={m} season={season} myPicks={myPicks} />
+            ))}
           </div>
         </section>
       ))}

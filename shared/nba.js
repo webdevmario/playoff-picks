@@ -37,11 +37,13 @@ export const TEAMS = {
   UTA: { abbr: "UTA", city: "Utah", name: "Jazz", conf: "W", color: "#002B5C", espn: "utah" },
 };
 
-export const teamLogo = (abbr) => (TEAMS[abbr] ? `https://a.espncdn.com/i/teamlogos/nba/500/${TEAMS[abbr].espn}.png` : null);
+export const teamLogo = (abbr) =>
+  TEAMS[abbr] ? `https://a.espncdn.com/i/teamlogos/nba/500/${TEAMS[abbr].espn}.png` : null;
 
 // ESPN's scoreboard abbreviations -> ours
 const ESPN_TO_ABBR = Object.fromEntries(Object.values(TEAMS).map((t) => [t.espn.toUpperCase(), t.abbr]));
-export const fromEspnAbbr = (a) => (a ? TEAMS[a.toUpperCase()]?.abbr || ESPN_TO_ABBR[a.toUpperCase()] || null : null);
+export const fromEspnAbbr = (a) =>
+  a ? TEAMS[a.toUpperCase()]?.abbr || ESPN_TO_ABBR[a.toUpperCase()] || null : null;
 
 export const ROUNDS = [
   { round: 1, label: "First Round", short: "Round 1", points: 1 },
@@ -53,12 +55,18 @@ export const MAX_POINTS = 8 * 1 + 4 * 2 + 2 * 4 + 8; // 32
 
 // Fixed matchup ids. First-round teams come from the season's bracket.
 export const MATCHUPS = [
-  { id: "E1", round: 1, conf: "E" }, { id: "E2", round: 1, conf: "E" },
-  { id: "E3", round: 1, conf: "E" }, { id: "E4", round: 1, conf: "E" },
-  { id: "W1", round: 1, conf: "W" }, { id: "W2", round: 1, conf: "W" },
-  { id: "W3", round: 1, conf: "W" }, { id: "W4", round: 1, conf: "W" },
-  { id: "ES1", round: 2, conf: "E", from: ["E1", "E2"] }, { id: "ES2", round: 2, conf: "E", from: ["E3", "E4"] },
-  { id: "WS1", round: 2, conf: "W", from: ["W1", "W2"] }, { id: "WS2", round: 2, conf: "W", from: ["W3", "W4"] },
+  { id: "E1", round: 1, conf: "E" },
+  { id: "E2", round: 1, conf: "E" },
+  { id: "E3", round: 1, conf: "E" },
+  { id: "E4", round: 1, conf: "E" },
+  { id: "W1", round: 1, conf: "W" },
+  { id: "W2", round: 1, conf: "W" },
+  { id: "W3", round: 1, conf: "W" },
+  { id: "W4", round: 1, conf: "W" },
+  { id: "ES1", round: 2, conf: "E", from: ["E1", "E2"] },
+  { id: "ES2", round: 2, conf: "E", from: ["E3", "E4"] },
+  { id: "WS1", round: 2, conf: "W", from: ["W1", "W2"] },
+  { id: "WS2", round: 2, conf: "W", from: ["W3", "W4"] },
   { id: "ECF", round: 3, conf: "E", from: ["ES1", "ES2"] },
   { id: "WCF", round: 3, conf: "W", from: ["WS1", "WS2"] },
   { id: "FINALS", round: 4, conf: null, from: ["ECF", "WCF"] },
@@ -69,12 +77,19 @@ export const TOTAL_PICKS = MATCHUPS.length; // 15
 
 // Standard NBA first-round pairings by seed index (0 = 1 seed):
 // top half 1v8 and 4v5, bottom half 3v6 and 2v7.
-const STANDARD_PAIRS = [[0, 7], [3, 4], [2, 5], [1, 6]];
+const STANDARD_PAIRS = [
+  [0, 7],
+  [3, 4],
+  [2, 5],
+  [1, 6],
+];
 
 export const bracketFromSeeds = (seeds) => {
   const r1 = {};
   for (const conf of ["E", "W"]) {
-    STANDARD_PAIRS.forEach(([hi, lo], i) => { r1[`${conf}${i + 1}`] = [seeds[conf][hi], seeds[conf][lo]]; });
+    STANDARD_PAIRS.forEach(([hi, lo], i) => {
+      r1[`${conf}${i + 1}`] = [seeds[conf][hi], seeds[conf][lo]];
+    });
   }
   return { seeds, r1 };
 };
@@ -93,7 +108,8 @@ export const validateSeeds = (seeds) => {
   const seen = new Set();
   for (const conf of ["E", "W"]) {
     const list = seeds[conf];
-    if (!Array.isArray(list) || list.length !== 8) return `Pick all 8 ${conf === "E" ? "East" : "West"} seeds`;
+    if (!Array.isArray(list) || list.length !== 8)
+      return `Pick all 8 ${conf === "E" ? "East" : "West"} seeds`;
     for (const abbr of list) {
       if (!TEAMS[abbr]) return `Unknown team: ${abbr}`;
       if (TEAMS[abbr].conf !== conf) return `${abbr} isn't in the ${conf === "E" ? "East" : "West"}`;
@@ -138,13 +154,19 @@ export const eliminatedTeams = (bracket, results) => {
 
 export const scoreEntry = (bracket, picks = {}, results = {}) => {
   const out = eliminatedTeams(bracket, results);
-  let points = 0, correct = 0, decided = 0, remaining = 0;
+  let points = 0,
+    correct = 0,
+    decided = 0,
+    remaining = 0;
   for (const m of MATCHUPS) {
     const pick = picks[m.id];
     const result = results[m.id];
     if (result) {
       decided++;
-      if (pick === result) { points += m.points; correct++; }
+      if (pick === result) {
+        points += m.points;
+        correct++;
+      }
     } else if (pick && !out.has(pick)) {
       remaining += m.points;
     }

@@ -64,7 +64,9 @@ export const openDb = (file = DB_PATH) => {
       PRIMARY KEY (season, matchup_id)
     );
   `);
-  db.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)").run(String(SCHEMA_VERSION));
+  db.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)").run(
+    String(SCHEMA_VERSION),
+  );
   return db;
 };
 

@@ -24,8 +24,11 @@ export default function ProfileSheet({ me, onClose, onUpdated, onSignOut }) {
     try {
       onUpdated(await api.updateMe({ name, favTeam }));
       toast("Profile saved");
-    } catch (e) { toast(e.message, "bad"); }
-    finally { setBusy(false); }
+    } catch (e) {
+      toast(e.message, "bad");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const changePin = async (e) => {
@@ -34,14 +37,21 @@ export default function ProfileSheet({ me, onClose, onUpdated, onSignOut }) {
       await api.changePin(pins.current, pins.next);
       setPins({ current: "", next: "" });
       toast("PIN changed. Other devices were signed out.");
-    } catch (err) { toast(err.message, "bad"); }
+    } catch (err) {
+      toast(err.message, "bad");
+    }
   };
 
   const pinInput = (key, label) => (
     <Field label={label}>
       <input
-        type="password" inputMode="numeric" autoComplete="off" maxLength={4} pattern="\d{4}"
-        value={pins[key]} onChange={(e) => setPins({ ...pins, [key]: e.target.value.replace(/\D/g, "") })}
+        type="password"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={4}
+        pattern="\d{4}"
+        value={pins[key]}
+        onChange={(e) => setPins({ ...pins, [key]: e.target.value.replace(/\D/g, "") })}
         className={inputClass}
       />
     </Field>
@@ -59,31 +69,58 @@ export default function ProfileSheet({ me, onClose, onUpdated, onSignOut }) {
         </div>
 
         <section className="space-y-3">
-          <Field label="Name"><input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} className={inputClass} /></Field>
-          <Field label="Favorite team"><TeamSelect value={favTeam} onChange={setFavTeam} /></Field>
-          <Button onClick={save} disabled={!dirty || !name.trim() || busy} className="w-full">Save profile</Button>
+          <Field label="Name">
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={24}
+              className={inputClass}
+            />
+          </Field>
+          <Field label="Favorite team">
+            <TeamSelect value={favTeam} onChange={setFavTeam} />
+          </Field>
+          <Button onClick={save} disabled={!dirty || !name.trim() || busy} className="w-full">
+            Save profile
+          </Button>
         </section>
 
-        <form onSubmit={changePin} className="space-y-3 pt-5 border-t border-line">
+        <form onSubmit={changePin} className="space-y-3 border-t border-line pt-5">
           <h3 className="text-sm font-semibold">Change PIN</h3>
           <div className="grid grid-cols-2 gap-3">
             {pinInput("current", "Current PIN")}
             {pinInput("next", "New PIN")}
           </div>
-          <Button type="submit" variant="secondary" className="w-full" disabled={pins.current.length !== 4 || pins.next.length !== 4}>Change PIN</Button>
+          <Button
+            type="submit"
+            variant="secondary"
+            className="w-full"
+            disabled={pins.current.length !== 4 || pins.next.length !== 4}
+          >
+            Change PIN
+          </Button>
         </form>
 
-        <section className="space-y-2 pt-5 border-t border-line">
+        <section className="space-y-2 border-t border-line pt-5">
           <h3 className="text-sm font-semibold">Appearance</h3>
           <Segmented
             className="w-full"
             value={theme}
-            onChange={(t) => { setTheme(t); applyTheme(t); }}
-            options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]}
+            onChange={(t) => {
+              setTheme(t);
+              applyTheme(t);
+            }}
+            options={[
+              { value: "system", label: "System" },
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ]}
           />
         </section>
 
-        <Button variant="secondary" className="w-full" onClick={onSignOut}><LogOut size={16} /> Sign out of this device</Button>
+        <Button variant="secondary" className="w-full" onClick={onSignOut}>
+          <LogOut size={16} /> Sign out of this device
+        </Button>
       </div>
     </Sheet>
   );

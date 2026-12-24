@@ -28,8 +28,14 @@ const BRACKET_2026 = {
     W: ["OKC", "SAS", "DEN", "LAL", "HOU", "MIN", "POR", "PHX"],
   },
   r1: {
-    E1: ["DET", "ORL"], E2: ["CLE", "TOR"], E3: ["BOS", "PHI"], E4: ["NYK", "ATL"],
-    W1: ["OKC", "PHX"], W2: ["LAL", "HOU"], W3: ["SAS", "POR"], W4: ["DEN", "MIN"],
+    E1: ["DET", "ORL"],
+    E2: ["CLE", "TOR"],
+    E3: ["BOS", "PHI"],
+    E4: ["NYK", "ATL"],
+    W1: ["OKC", "PHX"],
+    W2: ["LAL", "HOU"],
+    W3: ["SAS", "POR"],
+    W4: ["DEN", "MIN"],
   },
 };
 
@@ -45,33 +51,40 @@ const backupRoot = process.env.BACKUP_DIR || path.join(os.homedir(), "Backups", 
 const backupDir = path.join(backupRoot, `legacy-${stamp}`);
 fs.mkdirSync(backupDir, { recursive: true });
 for (const suffix of ["", "-wal", "-shm"]) {
-  if (fs.existsSync(legacyPath + suffix)) fs.copyFileSync(legacyPath + suffix, path.join(backupDir, path.basename(legacyPath) + suffix));
+  if (fs.existsSync(legacyPath + suffix))
+    fs.copyFileSync(legacyPath + suffix, path.join(backupDir, path.basename(legacyPath) + suffix));
 }
 console.log(`Backed up old files to ${backupDir}`);
 
 // 2. Read from the backup copy so the original is untouched.
 const old = new DatabaseSync(path.join(backupDir, path.basename(legacyPath)));
-const users = old.prepare("SELECT id, name, picks, created_at, updated_at FROM users ORDER BY created_at").all();
+const users = old
+  .prepare("SELECT id, name, picks, created_at, updated_at FROM users ORDER BY created_at")
+  .all();
 const results = old.prepare("SELECT matchup_id, winner, updated_at FROM results").all();
 old.close();
 
 tx(db, () => {
   const t = Date.now();
   const lockAt = Math.max(...users.map((u) => u.updated_at), 0) || t;
-  db.prepare("INSERT INTO seasons (year, bracket, lock_at, created_at, updated_at) VALUES (2026, ?, ?, ?, ?)")
-    .run(JSON.stringify(BRACKET_2026), lockAt, t, t);
+  db.prepare(
+    "INSERT INTO seasons (year, bracket, lock_at, created_at, updated_at) VALUES (2026, ?, ?, ?, ?)",
+  ).run(JSON.stringify(BRACKET_2026), lockAt, t, t);
 
   users.forEach((u, i) => {
-    db.prepare("INSERT INTO players (id, name, fav_team, pin_hash, is_admin, created_at, updated_at) VALUES (?, ?, NULL, NULL, ?, ?, ?)")
-      .run(u.id, u.name.trim(), i === 0 ? 1 : 0, u.created_at, u.updated_at);
+    db.prepare(
+      "INSERT INTO players (id, name, fav_team, pin_hash, is_admin, created_at, updated_at) VALUES (?, ?, NULL, NULL, ?, ?, ?)",
+    ).run(u.id, u.name.trim(), i === 0 ? 1 : 0, u.created_at, u.updated_at);
     const picks = sanitize(BRACKET_2026, JSON.parse(u.picks || "{}"));
-    db.prepare("INSERT INTO entries (season, player_id, picks, created_at, updated_at) VALUES (2026, ?, ?, ?, ?)")
-      .run(u.id, JSON.stringify(picks), u.created_at, u.updated_at);
+    db.prepare(
+      "INSERT INTO entries (season, player_id, picks, created_at, updated_at) VALUES (2026, ?, ?, ?, ?)",
+    ).run(u.id, JSON.stringify(picks), u.created_at, u.updated_at);
   });
 
   for (const r of results) {
-    db.prepare("INSERT INTO results (season, matchup_id, winner, source, updated_at) VALUES (2026, ?, ?, 'espn', ?)")
-      .run(r.matchup_id, r.winner, r.updated_at);
+    db.prepare(
+      "INSERT INTO results (season, matchup_id, winner, source, updated_at) VALUES (2026, ?, ?, 'espn', ?)",
+    ).run(r.matchup_id, r.winner, r.updated_at);
   }
 });
 

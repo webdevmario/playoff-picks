@@ -31,12 +31,10 @@ export const PinPad = ({ label, error, busy, onComplete, resetKey }) => {
 
   const press = (d) => {
     if (busy) return;
-    setPin((p) => {
-      if (p.length >= 4) return p;
-      const next = p + d;
-      if (next.length === 4) setTimeout(() => onComplete(next), 80);
-      return next;
-    });
+    if (pin.length >= 4) return;
+    const next = pin + d;
+    setPin(next);
+    if (next.length === 4) setTimeout(() => onComplete(next), 80);
   };
   const back = () => !busy && setPin((p) => p.slice(0, -1));
 
@@ -135,12 +133,15 @@ export default function SignIn({ onSignedIn, seasonLabel }) {
   const [name, setName] = useState("");
   const [favTeam, setFavTeam] = useState(null);
 
-  useEffect(() => {
+  const load = () =>
     api
       .players()
-      .then(setPlayers)
+      .then((list) => {
+        setPlayers(list);
+        setLoadError(null);
+      })
       .catch((e) => setLoadError(e.message));
-  }, []);
+  useEffect(() => void load(), []);
 
   const signIn = async (player, pin) => {
     setBusy(true);
@@ -186,7 +187,16 @@ export default function SignIn({ onSignedIn, seasonLabel }) {
           {step.kind === "choose" && (
             <>
               <h2 className="mb-3 text-sm font-semibold">Who's picking?</h2>
-              {loadError && <p className="text-sm text-bad">{loadError}</p>}
+              {loadError && (
+                <div className="space-y-3 py-4 text-center">
+                  <p className="text-sm text-bad" role="alert">
+                    {loadError}
+                  </p>
+                  <Button variant="secondary" onClick={() => void load()}>
+                    Try again
+                  </Button>
+                </div>
+              )}
               {!players && !loadError && (
                 <div className="flex justify-center py-6">
                   <Spinner className="text-muted" />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 // ---------- Hash routes: #/<year>/<tab>[/<playerId>] ----------
-const parseHash = () => {
+export const parseHash = () => {
   const [year, tab, playerId] = window.location.hash.replace(/^#\/?/, "").split("/");
   return { year: year ? Number(year) || null : null, tab: tab || "bracket", playerId: playerId || null };
 };

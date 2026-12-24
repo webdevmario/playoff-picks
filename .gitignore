@@ -16,3 +16,6 @@ server/.env
 
 # DB snapshots
 backups/
+
+# work copies of the repo
+.claude/worktrees/

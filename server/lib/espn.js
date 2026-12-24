@@ -59,17 +59,18 @@ const summarize = (a, b, winsA, winsB) => {
 /**
  * Pull every playoff game for a season and work out each series.
  * `manual` results (set by an admin) win over ESPN when they disagree.
+ * Throws when ESPN doesn't answer for every day: a missing day would drop games already saved.
  * Returns { winners: {matchupId: team}, series: {matchupId: {...}} }.
  */
 export const fetchSeason = async (year, bracket, manual = {}) => {
   const start = new Date(Date.UTC(year, 3, 10));
   const end = new Date(Math.min(Date.now() + 7 * 86400000, Date.UTC(year, 5, 30)));
   const days = [];
-  for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) days.push(ymd(d));
+  for (const d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) days.push(ymd(d));
 
   const games = [];
   for (let i = 0; i < days.length; i += 8) {
-    const batch = await Promise.all(days.slice(i, i + 8).map((day) => fetchDay(day).catch(() => [])));
+    const batch = await Promise.all(days.slice(i, i + 8).map(fetchDay));
     batch.forEach((g) => games.push(...g));
   }
 

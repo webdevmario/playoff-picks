@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Network, Trophy, CalendarDays, Settings, CalendarClock, WifiOff } from "lucide-react";
 import { TEAMS, sanitize } from "@shared/nba.js";
 import { api, getToken, setToken } from "./lib/api.js";
-import { useRoute, go, useNow, fmtCountdown } from "./lib/util.js";
+import { useRoute, parseHash, go, useNow, fmtCountdown } from "./lib/util.js";
 import {
   Avatar,
   Badge,
@@ -59,12 +59,14 @@ function Shell() {
   const [seasons, setSeasons] = useState(null);
   const [season, setSeason] = useState(null);
   const [offline, setOffline] = useState(false);
+  const [loadError, setLoadError] = useState(null); // why there is no season to show
   const [picks, setPicks] = useState({});
   const [saveState, setSaveState] = useState("idle");
   const [showProfile, setShowProfile] = useState(false);
   const pendingSave = useRef(null);
   const editing = useRef(false); // true while local picks are ahead of the server
   const editSeq = useRef(0);
+  const shownYear = useRef(null); // an answer about any other year is late: drop it
   const picksRef = useRef(picks); // latest picks, even between renders
   useEffect(() => {
     if (!editing.current) picksRef.current = picks;
@@ -72,7 +74,7 @@ function Shell() {
 
   // ----- boot: who am I, which seasons exist -----
   useEffect(() => {
-    (async () => {
+    const boot = async () => {
       try {
         const list = await api.seasons();
         setSeasons(list);
@@ -89,7 +91,8 @@ function Shell() {
       } finally {
         setBooting(false);
       }
-    })();
+    };
+    void boot();
   }, []);
 
   const year = route.year || seasons?.[0]?.year || null;
@@ -98,36 +101,44 @@ function Shell() {
     if (!year) return;
     try {
       const data = await api.season(year);
+      if (shownYear.current !== year) return;
       setSeason(data);
       setOffline(false);
+      setLoadError(null);
       // A season created elsewhere (another admin, another tab) shows up in the picker.
       api
         .seasons()
         .then((list) => setSeasons((prev) => (JSON.stringify(prev) === JSON.stringify(list) ? prev : list)))
-        .catch(() => {});
+        .catch(() => null); // only the picker: the next refresh tries again
       if (!editing.current) {
         const mine = data.entries.find((e) => e.playerId === me?.id);
         setPicks(mine?.picks || {});
       }
     } catch (e) {
-      if (e.status === 0) setOffline(true);
-      else if (e.status === 404) go({ year: seasons?.[0]?.year, tab: route.tab });
+      if (shownYear.current !== year) return;
+      setLoadError(e.message);
+      if (e.status === 404) go({ year: null, tab: parseHash().tab });
+      else setOffline(true);
     }
   }, [year, me?.id]);
 
   useEffect(() => {
     if (!me) return;
     editing.current = false;
+    shownYear.current = year;
+    setLoadError(null);
     setSeason((s) => (s?.year === year ? s : null));
-    loadSeason();
-    const t = setInterval(loadSeason, 30000);
-    const onVis = () => document.visibilityState === "visible" && loadSeason();
+    void loadSeason();
+    const t = setInterval(() => void loadSeason(), 30000);
+    const onVis = () => {
+      if (document.visibilityState === "visible") void loadSeason();
+    };
     document.addEventListener("visibilitychange", onVis);
     return () => {
       clearInterval(t);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [loadSeason, me]);
+  }, [loadSeason, me, year]);
 
   const reloadAll = async (goYear) => {
     const list = await api.seasons();
@@ -141,26 +152,30 @@ function Shell() {
     if (!season || season.status !== "open") return;
     editing.current = true;
     const seq = ++editSeq.current;
-    picksRef.current = sanitize(season.bracket, { ...picksRef.current, [matchupId]: team });
-    setPicks(picksRef.current);
+    // Kept for the save below: by then picksRef may hold another season's picks
+    const next = sanitize(season.bracket, { ...picksRef.current, [matchupId]: team });
+    picksRef.current = next;
+    setPicks(next);
     setSaveState("saving");
     clearTimeout(pendingSave.current);
     pendingSave.current = setTimeout(async () => {
       try {
-        await api.savePicks(season.year, picksRef.current);
+        await api.savePicks(season.year, next);
         // Newer picks may have been made while this one was in flight; let their save finish first.
         if (seq !== editSeq.current) return;
         setSaveState("saved");
         editing.current = false;
-        loadSeason();
+        void loadSeason();
       } catch (e) {
         if (seq !== editSeq.current) return;
         setSaveState("error");
         toast(e.message, "bad");
         if (e.status === 403) {
           editing.current = false;
-          loadSeason();
+          void loadSeason();
         }
+        // Signed out from elsewhere (the PIN was changed or reset)
+        if (e.status === 401) forgetMe();
       }
     }, 500);
   };
@@ -171,12 +186,16 @@ function Shell() {
     if (pinCreated) toast("PIN saved. Use it to sign in on any device.");
   };
 
-  const signOut = async () => {
-    await api.signOut().catch(() => {});
+  const forgetMe = () => {
     setToken(null);
     setMe(null);
     setShowProfile(false);
     setSeason(null);
+  };
+
+  const signOut = async () => {
+    await api.signOut().catch(() => null); // offline: this device still forgets the session
+    forgetMe();
   };
 
   if (booting)
@@ -224,6 +243,18 @@ function Shell() {
   } else if (tab === "admin") {
     body = (
       <AdminView me={me} season={season} seasons={seasons || []} reload={loadSeason} reloadAll={reloadAll} />
+    );
+  } else if (!season && loadError) {
+    body = (
+      <Card>
+        <EmptyState
+          icon={WifiOff}
+          title="This season didn't load"
+          action={<Button onClick={() => void loadSeason()}>Try again</Button>}
+        >
+          {loadError}
+        </EmptyState>
+      </Card>
     );
   } else if (!season) {
     body = (

@@ -91,7 +91,9 @@ export default function StandingsView({ season, me }) {
                     <th className="hidden py-2 pr-2 text-right font-semibold sm:table-cell">Updated</th>
                   </>
                 )}
-                <th className="w-8" />
+                <th className="w-8">
+                  <span className="sr-only">Open</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -116,7 +118,13 @@ export default function StandingsView({ season, me }) {
                     <td className={cx("py-2.5", !revealed && "pl-4")}>
                       <div className="flex min-w-0 items-center gap-2.5">
                         <Avatar player={{ name: r.name, favTeam: r.favTeam }} size={28} />
-                        <span className="truncate font-semibold">{r.name}</span>
+                        {clickable ? (
+                          <button className="truncate font-semibold" onClick={() => openRow(r)}>
+                            {r.name}
+                          </button>
+                        ) : (
+                          <span className="truncate font-semibold">{r.name}</span>
+                        )}
                         {isMe && <Badge tone="accent">You</Badge>}
                       </div>
                     </td>

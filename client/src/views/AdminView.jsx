@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Download, RefreshCw, Shield, KeyRound, Trash2 } from "lucide-react";
 import { TEAMS, MATCHUPS, ROUNDS, teamsFor, validateSeeds } from "@shared/nba.js";
 import { api, downloadExport } from "../lib/api.js";
@@ -34,6 +34,7 @@ const SeedPicker = ({ seeds, onChange }) => (
                 <span className="tabular w-5 text-right text-xs text-faint">{i + 1}</span>
                 <TeamLogo team={value} size={22} />
                 <select
+                  aria-label={`${label} seed ${i + 1}`}
                   value={value}
                   onChange={(e) => {
                     const next = [...seeds[conf]];
@@ -71,12 +72,6 @@ const SeasonSetup = ({ seasons, season, reloadAll }) => {
   const [lockAt, setLockAt] = useState(toLocalInput(season?.lockAt));
   const [busy, setBusy] = useState(false);
   const hasEntries = season?.entries?.some((e) => e.pickCount > 0);
-
-  useEffect(() => {
-    setMode(season ? "edit" : "new");
-    setSeeds(season?.bracket?.seeds ? structuredClone(season.bracket.seeds) : emptySeeds());
-    setLockAt(toLocalInput(season?.lockAt));
-  }, [season?.year]);
 
   const switchMode = (m) => {
     setMode(m);
@@ -271,20 +266,25 @@ const ResultsEditor = ({ season, reload }) => {
 const PlayersAdmin = ({ me }) => {
   const { toast, confirm } = useUi();
   const [players, setPlayers] = useState([]);
-  const load = () =>
-    api.admin
-      .players()
-      .then(setPlayers)
-      .catch((e) => toast(e.message, "bad"));
-  useEffect(() => {
-    load();
-  }, []);
+  const [loadError, setLoadError] = useState(null);
+  const load = useCallback(
+    () =>
+      api.admin
+        .players()
+        .then((list) => {
+          setPlayers(list);
+          setLoadError(null);
+        })
+        .catch((e) => setLoadError(e.message)),
+    [],
+  );
+  useEffect(() => void load(), [load]);
 
   const act = async (fn, msg) => {
     try {
       await fn();
       toast(msg);
-      load();
+      await load();
     } catch (e) {
       toast(e.message, "bad");
     }
@@ -297,6 +297,16 @@ const PlayersAdmin = ({ me }) => {
         subtitle="Reset a forgotten PIN: they'll choose a new one next time they sign in."
       />
       <div className="divide-y divide-line border-t border-line">
+        {loadError && (
+          <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <p className="text-sm text-bad" role="alert">
+              The player list didn't load. {loadError}.
+            </p>
+            <Button size="sm" variant="secondary" onClick={() => void load()}>
+              Try again
+            </Button>
+          </div>
+        )}
         {players.map((p) => (
           <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
             <Avatar player={p} size={32} />
@@ -337,7 +347,7 @@ const PlayersAdmin = ({ me }) => {
                         confirmLabel: "Reset PIN",
                       })
                     )
-                      act(() => api.admin.resetPin(p.id), "PIN reset");
+                      await act(() => api.admin.resetPin(p.id), "PIN reset");
                   }}
                 >
                   <KeyRound size={14} />
@@ -357,7 +367,7 @@ const PlayersAdmin = ({ me }) => {
                         danger: true,
                       })
                     )
-                      act(() => api.admin.removePlayer(p.id), `${p.name} removed`);
+                      await act(() => api.admin.removePlayer(p.id), `${p.name} removed`);
                   }}
                 >
                   <Trash2 size={14} />
@@ -378,7 +388,7 @@ const DataCard = () => {
     api.admin
       .info()
       .then(setInfo)
-      .catch(() => {});
+      .catch(() => null); // only the line saying where the file is
   }, []);
   return (
     <Card>
@@ -405,7 +415,8 @@ export default function AdminView({ me, season, seasons, reload, reloadAll }) {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[1fr_380px]">
       <div className="space-y-4">
-        <SeasonSetup seasons={seasons} season={season} reloadAll={reloadAll} />
+        {/* The key starts the form afresh for another season, but not on every refresh */}
+        <SeasonSetup key={season?.year ?? "none"} seasons={seasons} season={season} reloadAll={reloadAll} />
         {season?.bracket && <ResultsEditor season={season} reload={reload} />}
       </div>
       <div className="space-y-4">

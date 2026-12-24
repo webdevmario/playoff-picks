@@ -12,7 +12,8 @@ const store = {
   },
   set: (k, v) => {
     try {
-      v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+      if (v == null) localStorage.removeItem(k);
+      else localStorage.setItem(k, v);
     } catch {
       /* private mode */
     }

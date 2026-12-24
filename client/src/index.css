@@ -52,16 +52,31 @@
   color-scheme: dark;
 }
 
-html, body, #root { min-height: 100%; }
+html,
+body,
+#root {
+  min-height: 100%;
+}
 body {
-  @apply bg-bg text-ink font-sans antialiased;
+  @apply bg-bg font-sans text-ink antialiased;
   -webkit-tap-highlight-color: transparent;
 }
-.tabular { font-variant-numeric: tabular-nums; }
-.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
 
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  75% { transform: translateX(6px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
 }

@@ -43,7 +43,7 @@ the same data, and a fresh clone can't lose it.
 ## Develop
 
 ```bash
-npm run install-all
+npm install          # installs server/ and client/ too
 npm run dev          # API on 5174, Vite on 5173 (proxies /api)
 ```
 

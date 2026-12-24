@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 // ---------- Hash routes: #/<year>/<tab>[/<playerId>] ----------
-const parseHash = () => {
+export const parseHash = () => {
   const [year, tab, playerId] = window.location.hash.replace(/^#\/?/, "").split("/");
   return { year: year ? Number(year) || null : null, tab: tab || "bracket", playerId: playerId || null };
 };
@@ -33,14 +33,22 @@ export const useNow = (ms = 30000) => {
 };
 
 export const fmtDateTime = (ms) =>
-  new Date(ms).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  new Date(ms).toLocaleString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
 export const fmtDay = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 export const fmtCountdown = (ms) => {
   if (ms <= 0) return "now";
   const m = Math.floor(ms / 60000);
-  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), min = m % 60;
+  const d = Math.floor(m / 1440),
+    h = Math.floor((m % 1440) / 60),
+    min = m % 60;
   if (d > 0) return `${d}d ${h}h`;
   if (h > 0) return `${h}h ${min}m`;
   return `${min}m`;
@@ -65,9 +73,15 @@ export const toLocalInput = (ms) => {
 export const fromLocalInput = (s) => (s ? new Date(s).getTime() : null);
 
 export const initials = (name = "") =>
-  name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("") || "?";
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || "")
+    .join("") || "?";
 
 export const ordinal = (n) => {
-  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  const s = ["th", "st", "nd", "rd"],
+    v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 };

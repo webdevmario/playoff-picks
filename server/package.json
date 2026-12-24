@@ -4,13 +4,15 @@
   "private": true,
   "type": "module",
   "main": "index.js",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "node --watch index.js",
     "start": "node index.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
-    "express": "^4.21.0"
+    "express": "^5.3.0"
   }
 }

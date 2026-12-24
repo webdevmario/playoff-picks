@@ -3,8 +3,21 @@
 const TOKEN_KEY = "pp.session";
 
 const store = {
-  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private mode */ } },
+  get: (k) => {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set: (k, v) => {
+    try {
+      if (v == null) localStorage.removeItem(k);
+      else localStorage.setItem(k, v);
+    } catch {
+      /* private mode */
+    }
+  },
 };
 
 export const getToken = () => store.get(TOKEN_KEY);
@@ -12,7 +25,10 @@ export const setToken = (t) => store.set(TOKEN_KEY, t);
 export const prefs = store;
 
 export class ApiError extends Error {
-  constructor(message, status) { super(message); this.status = status; }
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
 }
 
 const request = async (method, path, body) => {
@@ -48,7 +64,8 @@ export const api = {
     info: () => request("GET", "/api/admin/info"),
     createSeason: (body) => request("POST", "/api/admin/seasons", body),
     updateSeason: (year, body) => request("PATCH", `/api/admin/seasons/${year}`, body),
-    setResult: (year, matchupId, winner) => request("PUT", `/api/admin/seasons/${year}/results/${matchupId}`, { winner }),
+    setResult: (year, matchupId, winner) =>
+      request("PUT", `/api/admin/seasons/${year}/results/${matchupId}`, { winner }),
     sync: (year) => request("POST", `/api/admin/seasons/${year}/sync`),
     players: () => request("GET", "/api/admin/players"),
     updatePlayer: (id, body) => request("PATCH", `/api/admin/players/${id}`, body),
@@ -62,7 +79,10 @@ export const downloadExport = async () => {
   if (!res.ok) throw new ApiError("Export failed", res.status);
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement("a"), { href: url, download: `playoff-picks-${new Date().toISOString().slice(0, 10)}.json` });
+  const a = Object.assign(document.createElement("a"), {
+    href: url,
+    download: `playoff-picks-${new Date().toISOString().slice(0, 10)}.json`,
+  });
   document.body.appendChild(a);
   a.click();
   a.remove();

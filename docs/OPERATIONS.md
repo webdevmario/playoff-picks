@@ -23,7 +23,7 @@ separate `localhost` / `100.x` / `ts.net` copies of the app).
 
 ```bash
 git pull                 # in ~/Documents/development/projects/playoff-picks
-npm run install-all      # only when dependencies changed
+npm install              # only when dependencies changed
 npm run prod:deploy      # build client + restart the service
 npm run prod:status      # launchd entry + {"ok":true}
 ```
@@ -31,7 +31,7 @@ npm run prod:status      # launchd entry + {"ok":true}
 ## First-time setup on a Mac
 
 ```bash
-npm run install-all
+npm install
 npm run build
 npm run prod:install     # copies the launchd plist and starts it
 npm run tailscale:serve  # HTTPS :8447 → 127.0.0.1:5174 (persists across reboots)

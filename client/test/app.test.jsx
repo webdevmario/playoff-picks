@@ -100,8 +100,8 @@ it("offers another try when the players don't load", async () => {
 
 it("saves picks after a short pause, all in one go", async () => {
   render(<App />);
-  await user.click(await team(/Boston Celtics/));
-  await user.click(await team(/Cleveland Cavaliers/));
+  await user.click(await team(/Boston\s*Celtics/));
+  await user.click(await team(/Cleveland\s*Cavaliers/));
   await screen.findByText("All changes saved");
   expect(sent).toEqual([["PUT /api/seasons/2026/picks", { picks: { E1: "BOS", E2: "CLE" } }]]);
 });
@@ -109,7 +109,7 @@ it("saves picks after a short pause, all in one go", async () => {
 it("saves a pick to its own season when the year changes right after", async () => {
   seasons[2025].entries = [entry(ann, CHALK)];
   render(<App />);
-  await user.click(await team(/Boston Celtics/));
+  await user.click(await team(/Boston\s*Celtics/));
   await go("#/2025/bracket");
   await waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]).toEqual(["PUT /api/seasons/2026/picks", { picks: { E1: "BOS" } }]);
@@ -131,10 +131,10 @@ it("ignores a late answer about the year before", async () => {
 it("says when a pick wasn't saved, and asks to sign in again if the session ended", async () => {
   broken["PUT /api/seasons/2026/picks"] = 500;
   render(<App />);
-  await user.click(await team(/Boston Celtics/));
+  await user.click(await team(/Boston\s*Celtics/));
   await screen.findByText(/Couldn't save/);
   broken["PUT /api/seasons/2026/picks"] = 401;
-  await user.click(await team(/Cleveland Cavaliers/));
+  await user.click(await team(/Cleveland\s*Cavaliers/));
   await screen.findByText("Who's picking?");
   expect(localStorage.getItem("pp.session")).toBeNull();
 });

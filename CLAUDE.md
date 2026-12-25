@@ -41,4 +41,4 @@ As of **2026-12-24**:
 2. Before the 2027 playoffs (April): `npm run db:backup`, then Admin → New season with the 16 seeds and the deadline.
 
 Code standards are done ([PR #2](https://github.com/webdevmario/playoff-picks/pull/2), 2026-12-24): formatting, lint, checks on
-GitHub, clear messages when something fails, Express 5 and the first tests. Dependency upgrades come later.
+GitHub, clear messages when something fails, Express 5 and the first tests. Dependencies are up to date (2026-12-24).

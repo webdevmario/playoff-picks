@@ -39,6 +39,8 @@ As of **2026-12-24**:
 1. Two layouts are wider than the screen: the bracket and standings header at tablet width (820px, by 22 to 49px) and Admin on a
    phone (390px, by 65px). They were like that before the code standards work.
 2. Before the 2027 playoffs (April): `npm run db:backup`, then Admin → New season with the 16 seeds and the deadline.
+3. Idea for later, not started (2026-12-25): regular-season picks for the NBA and NFL (pick each game's winner, with a leaderboard),
+   carried over from the retired Nostradamus Sports app. Its old picks are backed up; the hub's `BOARD.md` says where.
 
 Code standards are done ([PR #2](https://github.com/webdevmario/playoff-picks/pull/2), 2026-12-24): formatting, lint, checks on
 GitHub, clear messages when something fails, Express 5 and the first tests. Dependencies are up to date (2026-12-24).

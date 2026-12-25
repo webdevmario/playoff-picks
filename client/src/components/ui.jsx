@@ -22,7 +22,7 @@ export const Button = ({ variant = "primary", size = "md", className, children, 
   <button
     {...props}
     className={cx(
-      "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50",
+      "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50",
       size === "sm" ? "h-8 px-3 text-xs" : size === "lg" ? "h-12 px-5 text-base" : "h-10 px-4 text-sm",
       variant === "primary" && "bg-accent text-accent-ink hover:bg-accent/90",
       variant === "secondary" && "border border-line bg-surface text-ink hover:bg-surface2",
@@ -42,7 +42,7 @@ export const Card = ({ className, children, ...props }) => (
 );
 
 export const CardHeader = ({ title, subtitle, action }) => (
-  <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-4">
+  <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3">
     <div className="min-w-0">
       <h2 className="text-sm font-semibold text-ink">{title}</h2>
       {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
@@ -54,7 +54,7 @@ export const CardHeader = ({ title, subtitle, action }) => (
 export const Badge = ({ tone = "neutral", className, children }) => (
   <span
     className={cx(
-      "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold",
+      "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap",
       tone === "neutral" && "bg-surface2 text-muted",
       tone === "accent" && "bg-accent/10 text-accent",
       tone === "good" && "bg-good/10 text-good",
@@ -76,7 +76,7 @@ export const Field = ({ label, hint, children }) => (
 );
 
 export const inputClass =
-  "w-full h-10 px-3 rounded-lg bg-surface border border-line text-ink text-sm placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent";
+  "w-full h-10 px-3 rounded-lg bg-surface border border-line text-ink text-sm placeholder:text-faint focus:outline-hidden focus:ring-2 focus:ring-accent/40 focus:border-accent";
 
 export const TeamLogo = ({ team, size = 24, className }) => {
   const [failed, setFailed] = useState(false);
@@ -84,7 +84,7 @@ export const TeamLogo = ({ team, size = 24, className }) => {
   if (!t)
     return (
       <span
-        className={cx("inline-block flex-shrink-0 rounded-full bg-surface2", className)}
+        className={cx("inline-block shrink-0 rounded-full bg-surface2", className)}
         style={{ width: size, height: size }}
       />
     );
@@ -92,7 +92,7 @@ export const TeamLogo = ({ team, size = 24, className }) => {
     return (
       <span
         className={cx(
-          "inline-flex flex-shrink-0 items-center justify-center rounded-full font-bold text-white",
+          "inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white",
           className,
         )}
         style={{ width: size, height: size, backgroundColor: t.color, fontSize: Math.max(7, size * 0.32) }}
@@ -109,7 +109,7 @@ export const TeamLogo = ({ team, size = 24, className }) => {
       height={size}
       loading="lazy"
       onError={() => setFailed(true)}
-      className={cx("flex-shrink-0 object-contain", className)}
+      className={cx("shrink-0 object-contain", className)}
       style={{ width: size, height: size }}
     />
   );
@@ -120,7 +120,7 @@ export const Avatar = ({ player, size = 32, className }) => {
   return (
     <span
       className={cx(
-        "inline-flex flex-shrink-0 select-none items-center justify-center rounded-full font-semibold",
+        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold select-none",
         !color && "border border-line bg-surface2 text-ink",
         className,
       )}
@@ -145,7 +145,7 @@ export const Segmented = ({ options, value, onChange, className }) => (
         aria-selected={value === o.value}
         onClick={() => onChange(o.value)}
         className={cx(
-          "h-8 flex-1 whitespace-nowrap rounded-md px-3 text-xs font-semibold transition-colors",
+          "h-8 flex-1 rounded-md px-3 text-xs font-semibold whitespace-nowrap transition-colors",
           value === o.value ? "bg-surface text-ink shadow-card" : "text-muted hover:text-ink",
         )}
       >
@@ -213,7 +213,7 @@ export const Sheet = ({ title, onClose, children, footer, wide = false }) => {
           wide ? "sm:max-w-2xl" : "sm:max-w-md",
         )}
       >
-        <div className="flex h-14 flex-shrink-0 items-center justify-between border-b border-line px-5">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-5">
           <h2 className="text-base font-semibold">{title}</h2>
           {onClose && (
             <button
@@ -227,7 +227,7 @@ export const Sheet = ({ title, onClose, children, footer, wide = false }) => {
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer && (
-          <div className="pb-safe flex flex-shrink-0 justify-end gap-2 border-t border-line px-5 py-3">
+          <div className="pb-safe flex shrink-0 justify-end gap-2 border-t border-line px-5 py-3">
             {footer}
           </div>
         )}
@@ -259,16 +259,16 @@ export const UiProvider = ({ children }) => {
   return (
     <UiContext.Provider value={{ toast, confirm }}>
       {children}
-      <div className="pointer-events-none fixed bottom-20 left-1/2 z-[70] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 space-y-2 sm:bottom-6">
+      <div className="pointer-events-none fixed bottom-20 left-1/2 z-70 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 space-y-2 sm:bottom-6">
         {toasts.map((t) => (
           <div
             key={t.id}
             className="flex items-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-medium text-bg shadow-pop"
           >
             {t.tone === "bad" ? (
-              <AlertCircle size={16} className="flex-shrink-0 text-bad" />
+              <AlertCircle size={16} className="shrink-0 text-bad" />
             ) : (
-              <Check size={16} className="flex-shrink-0 text-good" />
+              <Check size={16} className="shrink-0 text-good" />
             )}
             {t.message}
           </div>

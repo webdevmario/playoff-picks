@@ -70,7 +70,7 @@ export default function StandingsView({ season, me }) {
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-y border-line text-[11px] uppercase tracking-wider text-muted">
+              <tr className="border-y border-line text-[11px] tracking-wider text-muted uppercase">
                 {revealed && <th className="w-12 py-2 pl-4 text-left font-semibold">#</th>}
                 <th className={cx("py-2 text-left font-semibold", !revealed && "pl-4")}>Player</th>
                 {revealed ? (

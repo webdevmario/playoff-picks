@@ -40,7 +40,7 @@ const SeriesCard = ({ m, season, myPicks }) => {
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between px-3.5 pb-1 pt-3">
+      <div className="flex items-center justify-between px-3.5 pt-3 pb-1">
         <span className="text-xs text-muted">{s?.summary || "Not started"}</span>
         <span className="flex items-center gap-1.5">
           {live && <Badge tone="live">Live</Badge>}
@@ -156,7 +156,7 @@ export default function ScoresView({ season, me, myPicks, reload }) {
       </div>
       {ROUNDS.map((r) => (
         <section key={r.round}>
-          <h2 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted">{r.label}</h2>
+          <h2 className="mb-2.5 text-[11px] font-semibold tracking-wider text-muted uppercase">{r.label}</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {MATCHUPS.filter((m) => m.round === r.round).map((m) => (
               <SeriesCard key={m.id} m={m} season={season} myPicks={myPicks} />

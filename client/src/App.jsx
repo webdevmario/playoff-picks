@@ -281,12 +281,9 @@ function Shell() {
 
   return (
     <div className="min-h-screen pb-20 md:pb-10">
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-sm">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
-          <button
-            onClick={() => go({ year, tab: "bracket" })}
-            className="flex flex-shrink-0 items-center gap-2"
-          >
+          <button onClick={() => go({ year, tab: "bracket" })} className="flex shrink-0 items-center gap-2">
             <Logo size={28} />
             <span className="hidden font-bold tracking-tight sm:inline">Playoff Picks</span>
           </button>
@@ -295,7 +292,7 @@ function Shell() {
               aria-label="Season"
               value={year || ""}
               onChange={(e) => go({ year: Number(e.target.value), tab })}
-              className="h-8 rounded-lg border border-line bg-surface2 pl-2.5 pr-7 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
+              className="h-8 rounded-lg border border-line bg-surface2 pr-7 pl-2.5 text-sm font-semibold text-ink focus:ring-2 focus:ring-accent/40 focus:outline-hidden"
             >
               {seasons.map((s) => (
                 <option key={s.year} value={s.year}>
@@ -316,7 +313,7 @@ function Shell() {
               >
                 {t.label}
                 {tab === t.id && (
-                  <span className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-accent" />
+                  <span className="absolute right-3 bottom-0 left-3 h-0.5 rounded-full bg-accent" />
                 )}
               </button>
             ))}
@@ -345,7 +342,7 @@ function Shell() {
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-5">
         {offseason && tab !== "admin" && (
           <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3.5">
-            <CalendarClock size={18} className="flex-shrink-0 text-accent" />
+            <CalendarClock size={18} className="shrink-0 text-accent" />
             <div className="flex-1 text-sm">
               <span className="font-semibold">{latest.year + 1} playoffs:</span>{" "}
               <span className="text-muted">
@@ -365,14 +362,14 @@ function Shell() {
         {body}
       </main>
 
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur md:hidden">
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-sm md:hidden">
         <div className="flex">
           {tabs.map((t) => (
             <button
               key={t.id}
               onClick={() => go({ year, tab: t.id })}
               className={cx(
-                "flex flex-1 flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11px] font-medium",
+                "flex flex-1 flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium",
                 tab === t.id ? "text-accent" : "text-muted",
               )}
             >

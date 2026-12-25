@@ -45,14 +45,14 @@ export const TeamRow = ({ team, seed, state, onClick, size = "md", points }) => 
       {state.picked && (
         <span
           className={cx(
-            "absolute bottom-1 left-0 top-1 w-[3px] rounded-r",
+            "absolute top-1 bottom-1 left-0 w-[3px] rounded-r",
             state.kind === "won" ? "bg-good" : strike ? "bg-bad" : "bg-accent",
           )}
         />
       )}
       <span
         className={cx(
-          "tabular w-3.5 flex-shrink-0 text-right text-[11px]",
+          "tabular w-3.5 shrink-0 text-right text-[11px]",
           state.picked ? "text-ink" : "text-faint",
         )}
       >
@@ -78,8 +78,8 @@ export const TeamRow = ({ team, seed, state, onClick, size = "md", points }) => 
           <Check size={14} />
         </span>
       )}
-      {strike && <X size={14} className="flex-shrink-0 text-bad" />}
-      {state.kind === "winner" && <Check size={14} className="flex-shrink-0 text-faint" />}
+      {strike && <X size={14} className="shrink-0 text-bad" />}
+      {state.kind === "winner" && <Check size={14} className="shrink-0 text-faint" />}
     </Tag>
   );
 };
@@ -125,7 +125,7 @@ export const ChampionCard = ({ picks, results, compact = false }) => {
         champ ? "border-warn/40 bg-warn/5" : "border-dashed border-line",
       )}
     >
-      <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-warn">
+      <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-wider text-warn uppercase">
         <Trophy size={12} /> Champion
       </div>
       {champ ? (
@@ -209,7 +209,7 @@ export const FullBracket = ({ bracket, picks, results, onPick }) => {
           <div
             key={i}
             className={cx(
-              "absolute top-0 text-center text-[11px] font-semibold uppercase tracking-wider",
+              "absolute top-0 text-center text-[11px] font-semibold tracking-wider uppercase",
               i === 3 ? "text-warn" : "text-muted",
             )}
             style={{ left: i * (W + G), width: W }}
@@ -248,7 +248,7 @@ export const FullBracket = ({ bracket, picks, results, onPick }) => {
         </div>
       </div>
       <div
-        className="mx-auto mt-2 flex justify-between text-[11px] font-semibold uppercase tracking-wider text-faint"
+        className="mx-auto mt-2 flex justify-between text-[11px] font-semibold tracking-wider text-faint uppercase"
         style={{ width: WIDTH }}
       >
         <span>Eastern Conference</span>
@@ -272,7 +272,7 @@ export const RoundBracket = ({ bracket, picks, results, series, onPick }) => {
     if (!list.length) return null;
     return (
       <section className="space-y-2.5">
-        {label && <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</h3>}
+        {label && <h3 className="text-[11px] font-semibold tracking-wider text-muted uppercase">{label}</h3>}
         {list.map((m) => {
           const s = series?.[m.id];
           return (

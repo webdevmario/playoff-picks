@@ -41,7 +41,7 @@ const SeedPicker = ({ seeds, onChange }) => (
                     next[i] = e.target.value;
                     onChange({ ...seeds, [conf]: next });
                   }}
-                  className={cx(inputClass, "h-9")}
+                  className={cx(inputClass, "h-9!")}
                 >
                   <option value="">Select team</option>
                   {teams.map((t) => (
@@ -219,7 +219,7 @@ const ResultsEditor = ({ season, reload }) => {
       <div className="space-y-4 px-4 pb-4">
         {ROUNDS.map((r) => (
           <div key={r.round}>
-            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <div className="mb-1.5 text-[11px] font-semibold tracking-wider text-muted uppercase">
               {r.label}
             </div>
             <div className="divide-y divide-line rounded-lg border border-line">
@@ -395,7 +395,7 @@ const DataCard = () => {
       <CardHeader title="Data" subtitle="Every season's brackets and results." />
       <div className="space-y-3 px-4 pb-4">
         {info && (
-          <div className="break-all text-xs text-muted">
+          <div className="text-xs break-all text-muted">
             Stored in <code className="text-ink">{info.dbPath}</code>
           </div>
         )}

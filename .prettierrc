@@ -1,5 +1,5 @@
 {
   "printWidth": 110,
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindConfig": "./client/tailwind.config.js"
+  "tailwindStylesheet": "./client/src/index.css"
 }

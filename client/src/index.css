@@ -1,6 +1,43 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-bg: rgb(var(--bg));
+  --color-surface: rgb(var(--surface));
+  --color-surface2: rgb(var(--surface-2));
+  --color-line: rgb(var(--line));
+  --color-ink: rgb(var(--ink));
+  --color-muted: rgb(var(--muted));
+  --color-faint: rgb(var(--faint));
+  --color-accent: rgb(var(--accent));
+  --color-accent-ink: rgb(var(--accent-ink));
+  --color-good: rgb(var(--good));
+  --color-bad: rgb(var(--bad));
+  --color-warn: rgb(var(--warn));
+
+  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+  --font-display: "Barlow Condensed", Inter, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.06);
+  --shadow-pop: 0 10px 40px -10px rgb(0 0 0 / 0.35);
+}
+
+/* Tailwind 4 changed these defaults. Keep the ones this app was designed with. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::placeholder {
+    color: var(--color-gray-400, currentcolor);
+  }
+}
 
 :root {
   --bg: 246 246 247;
@@ -57,9 +94,12 @@ body,
 #root {
   min-height: 100%;
 }
-body {
-  @apply bg-bg font-sans text-ink antialiased;
-  -webkit-tap-highlight-color: transparent;
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 .tabular {
   font-variant-numeric: tabular-nums;

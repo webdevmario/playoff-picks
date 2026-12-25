@@ -37,6 +37,6 @@
     "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   }
 }

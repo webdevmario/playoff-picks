@@ -1,0 +1,28 @@
+# One pull request a month with the small updates together; each major version gets its own. Security fixes don't wait.
+# The master copy is devkit/templates/code/dependabot.yml.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/", "/client", "/server"]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 3
+    ignore:
+      # Follows the Node version in .nvmrc, not the newest one
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns: ["*"]
